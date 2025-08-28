@@ -1,0 +1,6 @@
+# Ignore heavy data in branches
+*.zip
+*.csv
+*.fits
+data/
+outputs/
