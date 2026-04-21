@@ -8,13 +8,26 @@ import io as _io
 import numpy as np
 
 _lk = None  # lazy import
+_LK_MISSING = False
 
 
 def _lightkurve():
-    global _lk
+    global _lk, _LK_MISSING
+    if _LK_MISSING:
+        raise ImportError(
+            "lightkurve is not installed. Add `lightkurve>=2.4.0` to requirements.txt "
+            "and redeploy the app."
+        )
     if _lk is None:
-        import lightkurve as lk
-        _lk = lk
+        try:
+            import lightkurve as lk
+            _lk = lk
+        except ImportError:
+            _LK_MISSING = True
+            raise ImportError(
+                "lightkurve is not installed. Add `lightkurve>=2.4.0` to requirements.txt "
+                "and redeploy the app."
+            )
     return _lk
 
 
@@ -37,9 +50,8 @@ def fetch_folded_flux(kepid: int, period: float, t0: float,
     n_transits  : approx number of stacked transits
     error       : None on success, string message on failure
     """
-    lk = _lightkurve()
-
     try:
+        lk = _lightkurve()
         with contextlib.redirect_stdout(_io.StringIO()), \
              contextlib.redirect_stderr(_io.StringIO()):
             results = lk.search_lightcurve(
